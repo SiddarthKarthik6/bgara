@@ -1,0 +1,97 @@
+from flask import Flask, render_template_string, request
+import re
+
+app = Flask(__name__)
+
+# HTML + CSS Template
+template = """
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Virtual Garage</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background-color: #121212;
+      color: #f2f2f2;
+      text-align: center;
+    }
+    .container {
+      margin: 2em auto;
+      width: 80%;
+    }
+    form {
+      background-color: #1f1f1f;
+      padding: 2em;
+      border-radius: 10px;
+    }
+    label, input, select, button {
+      display: block;
+      margin: 1em auto;
+      padding: 0.5em;
+      width: 80%;
+      border: none;
+      border-radius: 5px;
+    }
+    button {
+      background-color: #00ff88;
+      color: #000;
+      cursor: pointer;
+    }
+    .gallery img {
+      width: 300px;
+      margin: 1em;
+      border-radius: 8px;
+      border: 2px solid #00ff88;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🏁 Virtual Bike Garage</h1>
+    <form action="/customize" method="post">
+      <label for="model">Select Your Bike:</label>
+      <select name="model">
+        <option value="R15">R15</option>
+      </select>
+
+      <label for="color">Choose Color Theme:</label>
+      <input type="text" name="color" placeholder="Ex: Neon Green" required>
+
+      <button type="submit">Generate Designs</button>
+    </form>
+
+    {% if images %}
+      <h2>Your Custom Designs</h2>
+      <div class="gallery">
+        {% for img in images %}
+          <img src="{{ img }}" alt="Bike Design">
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+</body>
+</html>
+"""
+
+# Logic to simulate image generation
+def generate_bike_designs(model, color):
+    color_text = color.replace(' ', '+')
+    return [
+        f"https://placehold.co/300x200?text={model}+{color_text}+Design+1",
+        f"https://placehold.co/300x200?text={model}+{color_text}+Design+2"
+    ]
+
+@app.route('/', methods=['GET'])
+def index():
+    return render_template_string(template)
+
+@app.route('/customize', methods=['POST'])
+def customize():
+    model = request.form['model']
+    color = request.form['color']
+    images = generate_bike_designs(model, color)
+    return render_template_string(template, images=images)
+
+if __name__ == '__main__':
+    app.run(debug=True)
